@@ -1,0 +1,103 @@
+PASS tags: taken from the library at listening time; files outside the library use their file name
+PASS Last.fm export: Rockbox .scrobbler.log lines (artist, album, title, track, seconds, L, time);
+     listens without a set clock or without an artist are never exported
+PASS report: each year then its months (newest first), then since install; top songs, artists,
+     albums and genres; ties go to the most recent listen; listens without a set clock only count since install
+PASS auto-playlists: Top songs per month and year, Most played, Never played (in folder order),
+     Recently added (newest folder first, tracks in folder order)
+PASS second run: nothing exported twice; same report
+PASS fresh install: tables created, empty report, no playlists
+
+Report preview:
+H2 Cassette listening stats, updated 2026-12-14 09:00
+Counted since R15 was installed. A listen is half of a song or 4 minutes, whichever comes first.
+Months and years need the player's clock to be set (see set-clock.txt in the README).
+
+== 2026 (9 listens) ==
+Top songs
+  1. Alison - Slowdive (3)
+  2. Keta und Krawall - Ikkimel (3)
+  3. demo (1)
+  4. Some Song (1)
+  5. DEUTSCHLAND 🇩🇪 - Ikkimel (1)
+Top artists
+  1. Ikkimel (4)
+  2. Slowdive (3)
+Top albums
+  1. Fotze - Ikkimel (4)
+  2. Souvlaki - Slowdive (3)
+Top genres
+  1. Rap (4)
+  2. Shoegaze (3)
+
+== December 2026 (6 listens) ==
+Top songs
+  1. Keta und Krawall - Ikkimel (2)
+  2. demo (1)
+  3. Some Song (1)
+  4. Alison - Slowdive (1)
+  5. DEUTSCHLAND 🇩🇪 - Ikkimel (1)
+Top artists
+  1. Ikkimel (3)
+  2. Slowdive (1)
+Top albums
+  1. Fotze - Ikkimel (3)
+  2. Souvlaki - Slowdive (1)
+Top genres
+  1. Rap (3)
+  2. Shoegaze (1)
+
+== November 2026 (3 listens) ==
+Top songs
+  1. Alison - Slowdive (2)
+  2. Keta und Krawall - Ikkimel (1)
+Top artists
+  1. Slowdive (2)
+  2. Ikkimel (1)
+Top albums
+  1. Souvlaki - Slowdive (2)
+  2. Fotze - Ikkimel (1)
+Top genres
+  1. Shoegaze (2)
+  2. Rap (1)
+
+== 2025 (1 listen) ==
+Top songs
+  1. Romance - Fontaines D.C. (1)
+Top artists
+  1. Fontaines D.C. (1)
+Top albums
+  1. Romance - Fontaines D.C. (1)
+Top genres
+  1. Rock (1)
+
+== June 2025 (1 listen) ==
+Top songs
+  1. Romance - Fontaines D.C. (1)
+Top artists
+  1. Fontaines D.C. (1)
+Top albums
+  1. Romance - Fontaines D.C. (1)
+Top genres
+  1. Rock (1)
+
+== Since install (11 listens) ==
+Top songs
+  1. Alison - Slowdive (3)
+  2. Keta und Krawall - Ikkimel (3)
+  3. demo (1)
+  4. Some Song (1)
+  5. DEUTSCHLAND 🇩🇪 - Ikkimel (1)
+Top artists
+  1. Slowdive (4)
+  2. Ikkimel (4)
+  3. Fontaines D.C. (1)
+Top albums
+  1. Souvlaki - Slowdive (4)
+  2. Fotze - Ikkimel (4)
+  3. Romance - Fontaines D.C. (1)
+Top genres
+  1. Shoegaze (4)
+  2. Rap (4)
+  3. Rock (1)
+PASS scale: 2,652 tracks and a year of listens (5,000) in 98 ms on this Mac (R15: over a minute); tags without the hidden NUL, Never played excludes every played track, Recently added has 100

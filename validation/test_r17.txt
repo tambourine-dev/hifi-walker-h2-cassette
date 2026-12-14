@@ -1,0 +1,6 @@
+PASS long press: a song is queued with a message ("Added to queue (n)"); holding M keeps the letter jump in the All songs, Album, Genre and Artist lists; artist/album rows are not queued
+PASS M menu: "Add to queue" / "Add to playlist" (the player's own text and handler); the Favourites list menu is unchanged
+PASS playing in order: Sing, Alison, (previous: Track 2), Machine Gun, then Track 3, 4 -- the list position stays on Track 2 while queued songs play
+PASS repeat all / repeat one: queued songs first (also songs added while a queued one plays), then the player's own order
+PASS full queue: 50 songs, then "Queue is full (50)"
+PASS shuffle: while queued songs play the player's next-position code (and its shuffle order) is not used; afterwards it is

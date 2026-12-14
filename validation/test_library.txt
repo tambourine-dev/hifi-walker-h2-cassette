@@ -1,0 +1,10 @@
+PASS duplicates: 7 Souvlaki copies in the playlist folder hidden; real album, other releases, CUE tracks,
+     same-folder and same-album-folder (CD1/CD2) repeats and untagged files kept; song counts corrected
+PASS same-name albums: Slowdive 1990/2017 split by year, Greatest Hits split by artist, compilation on
+     CD1/CD2 kept together; album list stays alphabetical with unique ids and correct counts
+PASS favorites/recently played: moved files re-linked by title + album/artist or file name, order kept;
+     entries without a match left unchanged
+PASS second run: no further changes
+PASS empty library: favorites and album list untouched
+PASS terminators: same duplicates, album splits and relinked favorites when every text value ends in the player's hidden NUL; new album names keep exactly one
+PASS speed: 5,000 tracks / 800 favorites+history in 326 ms on this Mac (~13.1 s estimated on the player); 2 favorites left unmatched

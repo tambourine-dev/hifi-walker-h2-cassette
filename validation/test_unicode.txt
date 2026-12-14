@@ -1,0 +1,3 @@
+PASS utf8_to_unicode(2): 4578 BMP/invalid cases identical to stock; 2420 emoji cases decoded to surrogate pairs
+PASS UnicodeToUtf8: 327 cases identical to stock; 1173 cases with emoji encoded as 4-byte UTF-8
+PASS "13 - DEUTSCHLAND 🇩🇪 (MIT IKKIMEL).flac": stock garbles it both ways, R14 round-trips it exactly

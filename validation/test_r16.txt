@@ -1,0 +1,3 @@
+PASS albums list: "All tracks" first and every album shown (the row count is redone), whether the player builds it in PREP_TABLE or PLAY_TABLE (Slowdive 3, SXTN 2, Stereolab 1 album)
+PASS navigation: Artist -> albums -> album (only its songs, in track order, also after the player screen) -> Back -> albums -> "All tracks" (all songs) -> Back -> albums -> Back -> Artist list, each on the row tapped
+PASS unchanged paths: Album list -> songs -> Back; artist songs opened elsewhere show all songs and go back to the Artist list; an album called "All tracks" is an album

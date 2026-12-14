@@ -1,0 +1,17 @@
+PASS import: UTF-8/BOM+CRLF, Latin-1, UTF-16LE; relative, ../, card-absolute, drive-letter, /mnt/sd_0, TF1: entries;
+     comments, URLs, blanks and missing files skipped; hidden folders and ._ files ignored; user playlist kept
+PASS ids: new playlists get MAX(id)+1 (6,7,8) instead of the stock COUNT+1 that would reuse id 3/5
+PASS rescan: edited playlist replaced, deleted file removes its playlist, user playlist untouched, ids unique
+PASS no card: imported playlists and registry preserved
+PASS failed scan: no playlist work and done flag still raised
+PASS cancel: interrupted walk removes nothing; next complete scan removes the stale import
+PASS corrupt registry: no crash, no foreign playlist removed
+PASS antra layout: entries relative to the parent folder are found (Now come step into the dream, Ikkimel bangers);
+     standard layout (jöämen) unchanged; standard location wins over parent; bare file name as last resort; missing still skipped
+PASS diagnostics: with a:\cassette-debug.txt the scan writes an import trace and read-only DB report
+     (found / not found + open() cross-check, add results, duplicates, favorites, playlist tables, SQL errors);
+     without the file nothing is written and only the normal queries run
+PASS device state: empty playlists left by R13 are taken over and filled; non-empty same-name and own playlists kept;
+     the registry is now actually saved (lfwrite returns bytes), so the next scan refreshes them normally
+PASS library tidy-up: runs after each successful scan in one transaction with the verified SQL;
+     skipped after a failed scan; errors roll back and appear in the diagnostics report

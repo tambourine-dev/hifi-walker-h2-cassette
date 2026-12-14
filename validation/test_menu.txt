@@ -1,0 +1,7 @@
+PASS create: list geometry, labels, icons, focus and native restored index (incl. stock default 1 for other activities)
+PASS keys: 13 next/prev presses incl. wrap both ways keep focus, highlight and native index in sync
+PASS ok: OK opens music_category, music_collection, play_set, sys_set
+PASS wheel: 10 wheel steps both directions visit all rows with focus in sync
+PASS destroy: all 11 views and 11 images released once, no use-after-free
+PASS overlap: two live launchers keep separate state; slots are reused after destroy
+PASS fallback: missing list images keep the stock carousel; native image failures leak nothing

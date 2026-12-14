@@ -1,0 +1,20 @@
+PASS listen: counted once, when half of the track was played (start time, length, path)
+PASS listen: long tracks count after 4 minutes
+PASS listen: tracks under 30 seconds never count
+PASS listen: seeking does not count as listening (10 s + seek + 100 s of a 300 s track: no listen)
+PASS listen: pausing adds nothing; playing the same track again (repeat one) is a new listen
+PASS resume: a 60-minute file left at 25 min continues there (same calls as the native seek)
+PASS resume: finished files and files under 20 minutes start from the beginning
+PASS scan: file dates recorded for Recently added (now, if a file has no date)
+PASS clock: set-clock.txt sets the clock and the RTC (Monday 2026-12-14 09:30); listens from before
+     the clock was set move by the same correction; set-clock-done.txt reports it
+PASS exports: .scrobbler.log (with header) and Listening stats.txt
+PASS auto-playlists: created natively and filled; a playlist of the same name made by the user is left alone
+PASS refresh: does nothing when there are no new listens
+PASS refresh: imports only new complete lines; appends to the Last.fm log; playlists follow (a song that
+     leaves "Never played" is deleted from it; the list is not rewritten)
+PASS card missing: Last.fm lines are kept until the card is back
+PASS clock: a set-clock.txt without a usable date changes nothing and says why
+PASS refresh: skipped while a library scan is running
+PASS player loop: the patched lg_music_playing_running still calls lg_delay(10) every iteration (through
+     listen_delay, which sampled the playing track twice in 120 iterations) and still exits on its stop flag
