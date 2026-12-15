@@ -1,0 +1,38 @@
+PASS create: list geometry, labels, icons, focus and native restored index (incl. stock default 1 for other activities)
+PASS keys: 13 next/prev presses incl. wrap both ways keep focus, highlight and native index in sync
+PASS ok: OK opens music_category, music_collection, play_set, sys_set
+PASS wheel: 10 wheel steps both directions visit all rows with focus in sync
+PASS destroy: all 11 views and 11 images released once, no use-after-free
+PASS overlap: two live launchers keep separate state; slots are reused after destroy
+PASS fallback: missing list images keep the stock carousel; native image failures leak nothing
+PASS names: Music Library / File Explorer / Music Settings / System Settings in English, other languages unchanged
+PASS Settings: 17 rows, rows 0-14 (Update ... Album skip) same as stock (11 fully built), then "Cassette animation" and "Album years"
+PASS row "Album years | Off" uses the stock Gapless play row layout: [('Album years', (10, 0, 220, 30)), ('Off', (230, 0, 80, 30))] Gapless: [('Gapless play', (10, 0, 220, 30)), ('Off', (230, 0, 80, 30))]
+PASS OK on "Album years": On, message shown, albums ['Pablo Honey (1993)', 'Slowdive (1990)', 'Slowdive (2017)', 'Souvlaki (1993)', 'Unknown Album', 'Untitled']
+PASS OK again: Off, library restored byte for byte
+PASS during a library update: message only, nothing changed
+  row 0: ((1, []), 0, 0, [(10, 1)])
+  row 1: emulation fault Invalid memory read (UC_ERR_READ_UNMAPPED)
+  row 2: play_mode.ini
+  row 3: unmodeled native code
+  row 4: unmodeled native code
+  row 5: ((1, []), 0, 0, [(49, 1)])
+  row 6: unmodeled native code
+  row 7: ((1, []), 0, 0, [(32, 1)])
+  row 8: ((1, []), 0, 0, [(56, 1)])
+  row 9: ((1, []), 0, 0, [(33, 1)])
+  row 10: ((1, []), 0, 0, [(34, 1)])
+  row 11: ((1, []), 0, 0, [(35, 1)])
+  row 12: unmodeled native code
+  row 13: unmodeled native code
+  row 14: ((1, []), 0, 0, [(62, 1)])
+PASS OK on rows 0-14: same result as the stock player
+PASS OK on "Cassette animation" still toggles it (Off), Album years unchanged
+PASS System Settings code is stock again
+PASS scan year from UTF-16 "2017-05-05": 2017
+PASS scan year from UTF-16 " 1990": 1990
+PASS scan year from 8-bit "1993-06-01" (format 2): 1993
+PASS scan year from integer 1984: 1984
+PASS scan year from no year tag: 0
+PASS scan year from empty value: 0
+PASS scan year from text without a number: 0

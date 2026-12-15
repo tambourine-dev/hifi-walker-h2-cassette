@@ -1,0 +1,21 @@
+/* Generated from addon/years_on.sql by tools/gen_library_sql.py. Do not edit. */
+static const char years_on_sql[]=
+"CREATE TABLE IF NOT EXISTS main.CASSETTE_ALBUM_ORIG(new TEXT COLLATE NOCASE PRIMARY KEY, old TEXT, kind TEXT);\n"
+"DROP TABLE IF EXISTS temp.y_r;\n"
+"DROP TABLE IF EXISTS temp.y_ab;\n"
+"CREATE TEMP TABLE y_r(old TEXT COLLATE NOCASE PRIMARY KEY, new TEXT, base TEXT, yr INT);\n"
+"INSERT OR IGNORE INTO y_r SELECT album, NULL, substr(album,1,length(album)), MAX(year) FROM main.MEDIA_TABLE\n"
+"WHERE length(album)>0 AND year BETWEEN 1000 AND 2999 GROUP BY album;\n"
+"DELETE FROM y_r WHERE base='Unknown Album' OR substr(base,-length(' ('||yr||')'))=' ('||yr||')';\n"
+"UPDATE y_r SET new=base||' ('||yr||')'\n"
+"||CASE WHEN length(CAST(old AS BLOB))>length(CAST(base AS BLOB)) THEN char(0) ELSE '' END;\n"
+"INSERT OR REPLACE INTO main.CASSETTE_ALBUM_ORIG SELECT base||' ('||yr||')', base, 'Y' FROM y_r;\n"
+"UPDATE main.MEDIA_TABLE SET album=(SELECT new FROM y_r WHERE y_r.old=MEDIA_TABLE.album) WHERE album IN (SELECT old FROM y_r);\n"
+"UPDATE main.COLLECT_TABLE SET album=(SELECT new FROM y_r WHERE y_r.old=COLLECT_TABLE.album) WHERE album IN (SELECT old FROM y_r);\n"
+"UPDATE main.COLLECT_OPERATE_TABLE SET album=(SELECT new FROM y_r WHERE y_r.old=COLLECT_OPERATE_TABLE.album) WHERE album IN (SELECT old FROM y_r);\n"
+"UPDATE main.HISTORY_TABLE SET album=(SELECT new FROM y_r WHERE y_r.old=HISTORY_TABLE.album) WHERE album IN (SELECT old FROM y_r);\n"
+"UPDATE main.ALBUM_TABLE SET album=(SELECT new FROM y_r WHERE y_r.old=ALBUM_TABLE.album) WHERE album IN (SELECT old FROM y_r);\n"
+"CREATE TEMP TABLE y_ab AS SELECT * FROM main.ALBUM_TABLE WHERE EXISTS (SELECT 1 FROM y_r);\n"
+"DELETE FROM main.ALBUM_TABLE WHERE EXISTS (SELECT 1 FROM y_r);\n"
+"INSERT INTO main.ALBUM_TABLE SELECT * FROM y_ab ORDER BY album COLLATE pinyin;\n"
+;

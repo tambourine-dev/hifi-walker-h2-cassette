@@ -5,3 +5,4 @@ PASS wheel: 10 wheel steps both directions visit all rows with focus in sync
 PASS destroy: all 11 views and 11 images released once, no use-after-free
 PASS overlap: two live launchers keep separate state; slots are reused after destroy
 PASS fallback: missing list images keep the stock carousel; native image failures leak nothing
+PASS names: Music Library / File Explorer / Music Settings / System Settings in English, other languages unchanged

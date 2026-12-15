@@ -13,5 +13,5 @@ PASS diagnostics: with a:\cassette-debug.txt the scan writes an import trace and
      without the file nothing is written and only the normal queries run
 PASS device state: empty playlists left by R13 are taken over and filled; non-empty same-name and own playlists kept;
      the registry is now actually saved (lfwrite returns bytes), so the next scan refreshes them normally
-PASS library tidy-up: runs after each successful scan in one transaction with the verified SQL;
+PASS library tidy-up: runs after each successful scan in one transaction with the verified SQL, then album years;
      skipped after a failed scan; errors roll back and appear in the diagnostics report

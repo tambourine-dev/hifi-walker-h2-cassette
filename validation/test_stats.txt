@@ -100,4 +100,4 @@ Top genres
   1. Shoegaze (4)
   2. Rap (4)
   3. Rock (1)
-PASS scale: 2,652 tracks and a year of listens (5,000) in 98 ms on this Mac (R15: over a minute); tags without the hidden NUL, Never played excludes every played track, Recently added has 100
+PASS scale: 2,652 tracks and a year of listens (5,000) in 109 ms on this Mac (R15: over a minute); tags without the hidden NUL, Never played excludes every played track, Recently added has 100

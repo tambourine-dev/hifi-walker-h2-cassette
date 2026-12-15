@@ -54,12 +54,21 @@ static void range(void*p,int x,int y,int w,int h){if(p)((Range)0x47d2c0)(p,x,y,w
 #include "unicode.h"
 #include "sys.h"
 #include "listen.h"
+/* R19: the rarely run parts (report, library scan and playlists, stats, settings rows, queue, menus of
+ * lists) are optimized for size, so the player still fits the firmware's root file system; drawing,
+ * tags, text conversion and listen counting above stay at -O2. */
+#pragma clang attribute push (__attribute__((minsize)), apply_to = function)
 #include "debug.h"
 #include "library.h"
 #include "playlists.h"
 #include "stats.h"
+#include "years.h"
 #include "artist.h"
 #include "queue.h"
+#include "settings.h"
+#include "autolists.h"
+#include "songmenu.h"
+#pragma clang attribute pop
 static void pixel(Surface*s,int x,int y,u32 color){if(x>=0&&y>=0&&x<s->width&&y<s->height)s->pixels[y*s->width+x]=color;}
 static void rect(Surface*s,int x,int y,int w,int h,u32 c){for(int j=y;j<y+h;j++)for(int i=x;i<x+w;i++)pixel(s,i,j,c);}
 static void information_panel(Surface*s,int translucent){

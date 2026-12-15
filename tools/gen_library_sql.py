@@ -55,7 +55,7 @@ def expand(src=None, name='library'):
 
 
 def main():
-    for name in ('library', 'stats'):
+    for name in ('library', 'stats', 'years_on', 'years_off'):
         sql = expand(name=name)
         c = sql.replace('\\', '\\\\').replace('"', '\\"')
         lines = ''.join(f'"{l}\\n"\n' for l in c.splitlines())

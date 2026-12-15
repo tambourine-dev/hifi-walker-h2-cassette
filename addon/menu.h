@@ -5,7 +5,9 @@
  *   +0xf8  content viewgroup          (background = launcher\bg.png, +0xfc)
  *   +0x120 big icon imageview         +0x124 small icon imageview
  *   +0x128 / +0x12c label textviews
- *   +0xfc..+0x11c  9 loaded images: bg, 4 big icons, 4 22x22 list icons (+0x110)
+ *   +0xfc..+0x11c  9 loaded images: bg, 4 big icons, 4 22x22 list icons (+0x110). The list icons are
+ *                  stored rotated: +0x110 explorer_f, +0x114 playset_f, +0x118 setting_f, +0x11c
+ *                  category_f (image ids 0x7c, 0x7d, 0x7e, 0x7b; R19.1, R13-R19 showed them one off)
  *   +0x130 + k*0x80  labels from main_menu.ini, k = 2*item (localized), 2*item+1 (_en)
  *   +0x560 selected item index 0..3
  * Its key/wheel handlers change +0x560 and call the static redraw 0x444d80;
@@ -31,6 +33,7 @@
 #define RES_LIST_SELECT 0x41
 typedef struct {void *act,*icons[MENU_ITEMS],*texts[MENU_ITEMS],*bg,*focus;} MenuState;
 static MenuState menu_state[MENU_SLOTS];
+static const int menu_icon_slot[MENU_ITEMS]={0x11c,0x110,0x114,0x118}; /* note, folder, sliders, cogs */
 
 static void *menu_image(int id){return ((void*(*)(int))0x421d00)(id);}
 static void menu_unload(void*img){if(img)((void(*)(void*))0x462bc0)(img);}
@@ -74,8 +77,21 @@ static void menu_release(MenuState*m){
 
 void stats_refresh(void); /* R15, stats.h */
 /* Launcher on_create slot (+0xe0), installed by the class constructor. */
+/* R19: English names of the four items (main_menu.ini is in the image's read-only resources). Other
+ * languages keep their own text. Icons already match: note, folder, sliders, cogs. */
+static const u16*const menu_names[MENU_ITEMS][2]={{u"Category",u"Music Library"},{u"Explorer",u"File Explorer"},
+ {u"Settings",u"Music Settings"},{u"System Settings",u"System Settings"}};
+static int menu_weq(const u16*a,const u16*b){while(*a&&*a==*b){a++;b++;}return *a==*b;}
+static void menu_rename(void*act){
+ for(int i=0;i<MENU_ITEMS;i++){
+  u16*l=(u16*)menu_label(act,i);if(!menu_weq(l,menu_names[i][0]))continue;
+  const u16*n=menu_names[i][1];int k=0;while(n[k]&&k<0x7f){l[k]=n[k];k++;}l[k]=0;
+ }
+}
+
 int menu_on_create(void*act){
  int ret=((int(*)(void*))0x4451e0)(act);
+ if(act)menu_rename(act);
  stats_refresh(); /* R15: import listens, clock, Last.fm log, report and auto-playlists (only if something changed) */
  if(!act||menu_find(act))return ret;
  void*group=field(act,0xf8);
@@ -88,7 +104,7 @@ int menu_on_create(void*act){
  menu_background(group,m->bg);
  for(int i=0;i<MENU_ITEMS;i++){
   void*icon=menu_new("lg_imageview");
-  if(icon){m->icons[i]=icon;menu_set_image(icon,field(act,0x110+4*i));((int(*)(void*,void*))0x47da20)(group,icon);}
+  if(icon){m->icons[i]=icon;menu_set_image(icon,field(act,menu_icon_slot[i]));((int(*)(void*,void*))0x47da20)(group,icon);}
   void*text=menu_new("lg_textview");
   if(text){m->texts[i]=text;((int(*)(void*,void*))0x47da20)(group,text);}
  }

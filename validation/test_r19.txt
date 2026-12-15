@@ -1,0 +1,22 @@
+PASS create: list geometry, labels, icons, focus and native restored index (incl. stock default 1 for other activities)
+PASS keys: 13 next/prev presses incl. wrap both ways keep focus, highlight and native index in sync
+PASS ok: OK opens music_category, music_collection, play_set, sys_set
+PASS wheel: 10 wheel steps both directions visit all rows with focus in sync
+PASS destroy: all 11 views and 11 images released once, no use-after-free
+PASS overlap: two live launchers keep separate state; slots are reused after destroy
+PASS fallback: missing list images keep the stock carousel; native image failures leak nothing
+PASS names: Music Library / File Explorer / Music Settings / System Settings in English, other languages unchanged
+PASS Playlist: only the user's playlists ['Road trip', 'Chill'] (R15's 9 lists hidden), title unchanged
+PASS Automatic Playlists: ['Recently Played', 'Recently Added', 'Never Played', 'Top Songs'] - stored names kept for the song list: ['Recently added.m3u', 'Never played.m3u']
+PASS Top Songs: All time - 2027 - March 2027 - January 2027 - 2026 - December 2026 - November 2026
+PASS add mode ("Add to playlist") shows only the user's playlists, whatever screen was open before
+PASS Music Library: row 3 opens Automatic Playlists like the Playlist row opens Playlist; rows 0 and 2 stock (row 2 resets the mode)
+PASS Recently Played opens the stock history list, as the Music Library row did
+PASS Never Played (a real playlist): OK and menu are stock; no menu on Recently Played
+PASS Top Songs -> 2027 stock; Back -> Automatic Playlists (focus Top Songs) -> Back -> Music Library (focus on its row 3)
+PASS Playlist (mode 0) and add mode: keys stock
+PASS Back from Recently Played (list type 1) -> Automatic Playlists (focus row 0); Favorites and All Songs -> Music Library as before
+PASS Music Library rows: ['All Songs', 'Favorite Collection', 'Playlist', 'Automatic Playlists', 'Artist', 'Album', 'Genre', 'Clear History'] counts [100, 104, 2, 4, 102, 101, 103, 1] ; title "Music Library" (other languages kept)
+PASS Top Songs before any listening: the stock "nothing found" message, stays on Automatic Playlists
+PASS before R15's first run (no CASSETTE_AUTO): Playlist rows and count are stock; Automatic Playlists has its 2 fixed rows
+PASS patch sites: 13 calls replaced; the three playlist-creation searches are stock

@@ -1,0 +1,5 @@
+PASS M menu: Add to queue / Add to playlist ("Add to List", the library menu's own text) / Delete; Play and the favourites entries are gone
+PASS choices: Add to queue queues the song; Delete is the stock delete (asks first); Add to playlist opens the stock add-to-playlist screen with the song, its row and the way back
+PASS long press on OK adds the song to the queue (once per press); OK, Back and holding M are unchanged; an empty playlist keeps the stock message
+PASS coming back: after adding, on Back, and on Back from the new-playlist screen the song list returns on the same row, as if opened from the playlist list; returns to the library and the explorer are unchanged
+PASS patch sites: 0x43c308 (M menu), 0x43ca6c/0x43ca78 (song list keys), 0x43f9dc/0x43f9ec (add-to-playlist screen keys), 0x444844/0x444854 (new-playlist screen keys), 0x442404 (after adding)

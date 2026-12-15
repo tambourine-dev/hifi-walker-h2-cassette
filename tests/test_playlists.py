@@ -34,7 +34,8 @@ def build_card():
 
 
 # R15: file dates for "Recently added", collected after the R14 tidy-up.
-STATS_SCAN_SQL = ('SELECT path FROM temp.c_newf', 'INSERT OR IGNORE INTO main.CASSETTE_ADDED VALUES (?,?)')
+STATS_SCAN_SQL = ('SELECT path FROM temp.c_newf', 'INSERT OR IGNORE INTO main.CASSETTE_ADDED VALUES (?,?)',
+                  "SELECT v FROM main.CASSETTE_STATE WHERE k='album_years'")   # R18 album years: off in this model
 
 
 class World:
@@ -323,7 +324,7 @@ card2[DREAM + 'Now come step into the dream.m3u'] = utf8('Now come step into the
 e, w = setup(card2); db = FakeDB(e, w)
 scan(e, w)
 rep = w.files[DEBUG].decode('utf-8')
-assert rep.startswith('H2 Cassette R17 diagnostics\nscan result: 0\n'), rep[:80]
+assert rep.startswith('H2 Cassette R19.1 diagnostics\nscan result: 0\n'), rep[:80]
 assert 'PLAYLIST a:\\Playlists\\Now come step into the dream\\Now come step into the dream.m3u' in rep
 assert 'found: a:\\Playlists\\Now come step into the dream\\01 - little bugs.flac\n    add result: 0' in rep
 assert 'line: nope/gone.flac\n    NOT FOUND. standard path: a:\\Playlists\\Now come step into the dream\\nope\\gone.flac\n    open() finds it: no' in rep
@@ -372,12 +373,15 @@ import sys as _sys; _sys.path.insert(0, str(Path(__file__).resolve().parents[1] 
 from gen_library_sql import expand
 e, w = setup(dict(card)); scan(e, w)
 assert w.exec_log[:3] == ['begin transaction', expand(), 'commit'], [x[:40] for x in w.exec_log]
-assert all('CASSETTE_ADDED' in x or 'c_newf' in x or x in ('begin transaction', 'commit') for x in w.exec_log[3:]), w.exec_log[3:]
+# R18: then the "Album years" setting is applied (off in this model: the names from the tags are kept)
+YEARS = ['CREATE TABLE IF NOT EXISTS main.CASSETTE_STATE(k TEXT PRIMARY KEY, v INT)', 'begin transaction', expand(name='years_off'), 'commit']
+assert w.exec_log[3:7] == YEARS, [x[:40] for x in w.exec_log[3:7]]
+assert all('CASSETTE_ADDED' in x or 'c_newf' in x or x in ('begin transaction', 'commit') for x in w.exec_log[7:]), w.exec_log[7:]
 w.scan_result = 1; w.exec_log.clear(); scan(e, w); assert w.exec_log == []; w.scan_result = 0
 card3 = dict(card); card3[DEBUG] = b''
 e, w = setup(card3); FakeDB(e, w); w.exec_fail = True; scan(e, w)
 assert w.exec_log[:3] == ['begin transaction', expand(), 'rollback'], [x[:40] for x in w.exec_log]
 rep = w.files[DEBUG].decode()
 assert '==== library tidy-up (R14) ====\nresult: 1  no such table: X' in rep, rep[rep.find('library'):][:120]
-print('PASS library tidy-up: runs after each successful scan in one transaction with the verified SQL;')
+print('PASS library tidy-up: runs after each successful scan in one transaction with the verified SQL, then album years;')
 print('     skipped after a failed scan; errors roll back and appear in the diagnostics report')

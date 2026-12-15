@@ -175,7 +175,10 @@ def main(base_upt, player, out_dir, label):
               'changed_files': sorted(changed), 'ubifs_node_crcs_verified': crcs, 'firmware_size': len(fw),
               'firmware_sha256': hashlib.sha256(fw).hexdigest(),
               'player_sha256': hashlib.sha256(new_player).hexdigest(),
-              'kernel_uboot_other_extents_preserved': True, 'hardware_tested': False}
+              'kernel_uboot_other_extents_preserved': True, 'hardware_tested': False,
+              # R19: the root file system must fit its slot in the package (whole LEBs)
+              'rootfs_lebs_used': len(img) // LEB, 'rootfs_lebs_available': MAX_IMAGE // LEB,
+              'rootfs_last_leb_free_bytes': len(img) - len(bytes(img).rstrip(b'\xff'))}
     (work / 'verification-results.json').write_text(json.dumps(report, indent=2))
     print(json.dumps(report, indent=2))
 

@@ -7,4 +7,4 @@ PASS favorites/recently played: moved files re-linked by title + album/artist or
 PASS second run: no further changes
 PASS empty library: favorites and album list untouched
 PASS terminators: same duplicates, album splits and relinked favorites when every text value ends in the player's hidden NUL; new album names keep exactly one
-PASS speed: 5,000 tracks / 800 favorites+history in 326 ms on this Mac (~13.1 s estimated on the player); 2 favorites left unmatched
+PASS speed: 5,000 tracks / 800 favorites+history in 339 ms on this Mac (~13.6 s estimated on the player); 2 favorites left unmatched

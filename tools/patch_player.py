@@ -38,6 +38,7 @@ class Patcher:
         o = self.off(va)
         old = struct.unpack_from('<I', self.src, o)[0]
         assert old == expected, (hex(va), hex(old), hex(expected))
+        assert hex(va) not in {e[0] for e in self.log}, f'{va:#x} patched twice'   # two features on one site
         struct.pack_into('<I', self.dst, o, new)
         self.log.append([hex(va), hex(old), hex(new)])
 
@@ -81,7 +82,7 @@ def r11_patches(p: Patcher):
     # Screen-off button handling (branch retargets).
     for a, t in [(0x4bf71c, 0x4bf854), (0x4bfb00, 0x4bf9ec), (0x4bfd3c, 0x4bfe5c)]:
         p.beq_target(a, t)
-    p.word(0x4b23a0, 0x24640001, 0x00602021)
+    p.word(0x4b23a0, 0x24640002, 0x00602021)                 # rows n + 2: Cassette animation, R18.2 Album years
     p.word(0x4b2878, p.jal('cassette_settings_model'), 0x0411fe29)
     p.callback(0x4b2540, 0x4b2544, 3, 'cassette_settings_row', 0x8f839308, 0x2463f060)
     p.callback(0x4b27b0, 0x4b27bc, 5, 'cassette_settings_key', 0x8f859308, 0x24a51440)
@@ -171,7 +172,58 @@ def r17_queue(p: Patcher):
     p.word(0x432418, p.jal('q_prev_index'), 0x0411f409)     # was bal 0x42f440
 
 
-R13_HOOKS = [r13_menu, r13_playlists, r14_unicode, r15_listen, r16_artist, r17_queue]
+def r18_settings(p: Patcher):
+    # R18.2: "Album years" is a Settings row added by cassette_settings_model (see r11_patches and
+    # addon/settings.h); R18's System Settings sites are stock again.
+    # R18.1 (addon/years.h): the library scan also stores the year tag. The four scan paths that insert
+    # into MEDIA_TABLE copy the tags with `jal 0x500360` (a0 = meta, a1 = record in the delay slot).
+    for a in (0x504e10, 0x50552c, 0x505d4c, 0x5064bc):
+        p.word(a, p.jal('ay_scan_meta'), 0x0c1400d8)
+
+def r19_lists(p: Patcher):
+    # R19 (addon/autolists.h): Music Library row 3 -> "Automatic Playlists"; Playlist screen modes.
+    # Music Library (lg_activity_music_category) on_create 0x459940:
+    p.word(0x459a90, p.jal('ml_texts'), 0x0320f809)          # jalr lg_get_text_to_list (row labels)
+    p.callback(0x459bf8, 0x459c04, 5, 'ml_key', 0x8f8588dc, 0x24a59e20)   # key listener 0x459e20
+    p.word(0x459c28, p.jal('ml_title'), 0x0411ff25)          # bal 0x4598c0 (title)
+    # Row count (0x459220): row builder and the OK check; row 3 shows "Item(s)" (unit_m3u_list).
+    p.word(0x4597ec, p.jal('ml_count'), 0x0411fe8c)
+    p.word(0x459ee0, p.jal('ml_count'), 0x0411fccf)
+    p.word(0x4595c8, 0x24421d4c, 0x24421d5c)                 # addiu v0, v0, unit_m3u_list
+    # Playlist screen (lg_activity_m3ufile) on_create 0x43e100:
+    p.word(0x43e22c, p.jal('ap_load'), 0x0411fb9c)           # bal 0x43d0a0 (list loader), a0 = activity
+    p.word(0x43e54c, p.jal('ap_screen_title'), 0x0411fecc)   # bal 0x43e080 (title)
+    p.word(0x43e550, 0x02002021, 0x00000000)                 # move a0, s0   (delay slot)
+    p.callback(0x43e504, 0x43e510, 5, 'ap_key', 0x8f85871c, 0x24a5e760)   # key listener 0x43e760
+    # lg_search_m3ufile(L"data\\playlist\\", list) where playlists are listed to the user: the Playlist
+    # screen's loader (0x43d0a0, also add mode), the "Add to playlist" chooser (0x43ed20) and
+    # lg_add_m3ufile. Creating a playlist (0x439da0, 0x43a000, 0x43ff00) still sees all of them.
+    p.word(0x43d134, p.jal('ap_search'), 0x0411ed52)
+    p.word(0x43eda8, p.jal('ap_search'), 0x0411e635)
+    p.word(0x46e33c, p.jal('ap_search'), 0x0320f809)
+    # lg_activity_category Back (0x456360), list type 1 (Recently Played): ap_recent_back(), then the
+    # handler's epilogue at 0x45641c (returns 1). Stock set L"recent" (delay slot 0x456488, now
+    # unreachable) and opened the Music Library.
+    p.word(0x456478, p.jal('ap_recent_back'), 0x8f858040)
+    p.word(0x45647c, 0x00000000, 0x8f998104)                 # nop   (delay slot)
+    p.word(0x456480, 0x1000ffe6, 0x24040001)                 # b 0x45641c
+    p.word(0x456484, 0x00000000, 0x1000ffee)                 # nop   (delay slot)
+
+
+def r19_song_menu(p: Patcher):
+    # R19.1 (addon/songmenu.h): the song menu inside a playlist (lg_activity_m3ulist).
+    p.word(0x43c308, p.jal('sm_menu_open'), 0x0320f809)       # M: jalr lg_common_dialog_create (menu +0xfc)
+    p.callback(0x43ca6c, 0x43ca78, 5, 'sm_key', 0x8f85871c, 0x24a5c1a0)      # song list key listener 0x43c1a0
+    # the add-to-playlist screen (lg_activity_m3ufile_operate): Back to the song list
+    p.callback(0x43f9dc, 0x43f9ec, 5, 'sm_op_key', 0x8f85871c, 0x24a5ee60)   # key listener 0x43ee60
+    # the new-playlist screen (lg_activity_m3ufile_type): Back to the song list
+    p.callback(0x444844, 0x444854, 5, 'sm_type_key', 0x8f85871c, 0x24a538c0)  # key listener 0x4438c0
+    # its dialogs' done handler 0x442360: return to the song list as if from the playlist list
+    p.word(0x442404, p.jal('sm_done_start'), 0x04116f36)      # bal lg_start_activity2
+
+
+R13_HOOKS = [r13_menu, r13_playlists, r14_unicode, r15_listen, r16_artist, r17_queue, r18_settings, r19_lists,
+             r19_song_menu]
 
 
 def main():

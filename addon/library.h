@@ -6,6 +6,7 @@
  * and is shown in the diagnostics report. Only the database is changed, never the card.
  */
 #include "library_sql.h"
+static void years_after_tidy(void*db);   /* years.h (R18) */
 /* lib_rc, lib_err: declared in debug.h (shown in the report) */
 static int sql_exec(void*db,const char*sql,char**err){return ((int(*)(void*,const char*,void*,void*,char**))0x57e0c0)(db,sql,0,0,err);}
 static void library_tidy(void){
@@ -18,4 +19,5 @@ static void library_tidy(void){
   if(lib_rc!=0)sql_exec(db,"rollback",0);
  }
  if(err){int i=0;while(err[i]&&i<159){lib_err[i]=err[i];i++;}lib_err[i]=0;((void(*)(void*))0x51d360)(err);}
+ years_after_tidy(db);                    /* R18: album years, also after a failed tidy-up */
 }

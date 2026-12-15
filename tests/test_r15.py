@@ -94,7 +94,7 @@ assert rows == [(now - 600, 1, 'Alison', 1), (now - 300, 1, 'Keta', 1)], rows
 print('PASS clock: set-clock.txt sets the clock and the RTC (Monday 2026-12-14 09:30); listens from before')
 print('     the clock was set move by the same correction; set-clock-done.txt reports it')
 scrob = q.files['a:\\.scrobbler.log'].decode().splitlines()
-assert scrob == ['#AUDIOSCROBBLER/1.1', '#TZ/UNKNOWN', '#CLIENT/HIFI WALKER H2 Cassette R17',
+assert scrob == ['#AUDIOSCROBBLER/1.1', '#TZ/UNKNOWN', '#CLIENT/HIFI WALKER H2 Cassette R18',
                  f'Slowdive\tSouvlaki\tAlison\t1\t200\tL\t{now - 600}\t', f'Ikkimel\tFotze\tKeta\t3\t300\tL\t{now - 300}\t'], scrob
 report = q.files['a:\\Listening stats.txt'].decode()
 assert '== December 2026 (2 listens) ==' in report and '  1. Keta - Ikkimel (1)' in report, report

@@ -1,17 +1,20 @@
 {
   "baseline": "R12",
   "baseline_sha256": "afdcfbe00f179591a5cfef2c4ab6b2435c982dbee76d2a41443f6e4dad9f05e3",
-  "displayed_version": "V2.3 R17",
+  "displayed_version": "V2.3 R19.1",
   "regular_files_compared": 1596,
   "paths_with_metadata_verified": 2128,
   "changed_files": [
     "/usr/bin/hiby_player",
     "/usr/resource/product_config.ini"
   ],
-  "ubifs_node_crcs_verified": 28734,
+  "ubifs_node_crcs_verified": 28733,
   "firmware_size": 61779968,
-  "firmware_sha256": "fed20b0c92c4f5cbb12ba32d555e87545325887e0d6edf2680b5f4a5905235c5",
-  "player_sha256": "741024dc38ae0778e8165536605a09197ff7a2f5d4d33a656a2ac2dd2f5cf276",
+  "firmware_sha256": "ae42289f5b9bcdb6a23617a5477a0252442afcdc8d442b9923e185fd7b31f9e2",
+  "player_sha256": "45d5986c904ee64c7b07f5afdb6ec002cbc2b15d868ae12e43d3e8a9a8ea50ee",
   "kernel_uboot_other_extents_preserved": true,
-  "hardware_tested": false
+  "hardware_tested": false,
+  "rootfs_lebs_used": 462,
+  "rootfs_lebs_available": 462,
+  "rootfs_last_leb_free_bytes": 81920
 }

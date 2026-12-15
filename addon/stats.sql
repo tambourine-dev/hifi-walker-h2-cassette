@@ -12,6 +12,9 @@ CREATE TABLE IF NOT EXISTS main.CASSETTE_LISTEN(ts INT, clock_ok INT, path TEXT 
   ck_id INT, dur INT, sent INT);
 CREATE TABLE IF NOT EXISTS main.CASSETTE_ADDED(path TEXT COLLATE NOCASE PRIMARY KEY, added INT);
 CREATE TABLE IF NOT EXISTS main.CASSETTE_AUTO(name TEXT COLLATE NOCASE PRIMARY KEY);
+-- R18: album names the firmware changed (kind S: same-name albums kept apart, Y: "Album years" setting),
+-- new -> the name in the tags. Stats ignore the year suffix; the Last.fm log gets the name in the tags.
+CREATE TABLE IF NOT EXISTS main.CASSETTE_ALBUM_ORIG(new TEXT COLLATE NOCASE PRIMARY KEY, old TEXT, kind TEXT);
 CREATE TEMP TABLE IF NOT EXISTS c_now(t INT);
 -- c_opt(scan): 1 after a library scan or a restart (filled by stats.h; tests fill it). "Recently added" only
 -- changes then, so it is rebuilt only then (R15.2: it was the slowest part of every refresh).
@@ -36,7 +39,8 @@ DROP TABLE IF EXISTS temp.c_mp;
 CREATE TEMP TABLE c_mp(path TEXT COLLATE NOCASE, name TEXT COLLATE NOCASE, artist TEXT COLLATE NOCASE, child INT, r INT,
   album TEXT COLLATE NOCASE, genre TEXT COLLATE NOCASE, ck_id INT);
 INSERT INTO c_mp SELECT substr(path,1,length(path)), substr(name,1,length(name)), ifnull(substr(artist,1,length(artist)),''),
-  has_child_file, rowid, substr(album,1,length(album)), substr(genre,1,length(genre)), ck_id
+  has_child_file, rowid, ifnull((SELECT o.old FROM main.CASSETTE_ALBUM_ORIG o WHERE o.kind='Y' AND o.new=substr(album,1,length(album))),
+  substr(album,1,length(album))), substr(genre,1,length(genre)), ck_id
   FROM main.MEDIA_TABLE ORDER BY cue_id, rowid;
 CREATE INDEX temp.c_mp_p ON c_mp(path);
 CREATE INDEX temp.c_mp_n ON c_mp(name, artist);
@@ -62,7 +66,7 @@ UPDATE main.CASSETTE_LISTEN SET name=substr(rtrim(name,replace(name,'.','')),1,l
 UPDATE main.CASSETTE_LISTEN SET sent=2 WHERE sent=0 AND (clock_ok=0 OR ifnull(artist,'')='');
 CREATE TEMP TABLE c_scrob AS
   SELECT rowid AS r,
-    replace(artist,char(9),' ')||char(9)||replace(ifnull(album,''),char(9),' ')||char(9)||replace(name,char(9),' ')||char(9)||
+    replace(artist,char(9),' ')||char(9)||replace(ifnull((SELECT o.old FROM main.CASSETTE_ALBUM_ORIG o WHERE o.new=CASSETTE_LISTEN.album),ifnull(album,'')),char(9),' ')||char(9)||replace(name,char(9),' ')||char(9)||
     CASE WHEN ck_id>0 THEN ck_id ELSE '' END||char(9)||(dur/1000)||char(9)||'L'||char(9)||ts||char(9) AS line
   FROM main.CASSETTE_LISTEN WHERE sent=0 ORDER BY ts, rowid;
 

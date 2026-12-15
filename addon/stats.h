@@ -122,7 +122,7 @@ static void stats_scrobble(void*db){
   const char*l=sq_text(st,0);if(!l)continue;
   if(!f){int fresh=((int(*)(const u16*,int))0x4916a0)(scrob_path,0)!=0;
    f=((Open)0x491000)(scrob_path,"ab");if(!f){ok=0;break;}
-   if(fresh){const char*h="#AUDIOSCROBBLER/1.1\n#TZ/UNKNOWN\n#CLIENT/HIFI WALKER H2 Cassette R17\n";ok=st_put(f,h,st_len(h));}}
+   if(fresh){const char*h="#AUDIOSCROBBLER/1.1\n#TZ/UNKNOWN\n#CLIENT/HIFI WALKER H2 Cassette R18\n";ok=st_put(f,h,st_len(h));}}
   ok=ok&&st_put(f,l,st_len(l))&&st_put(f,"\n",1);n++;
  }
  sq_done(st);
@@ -138,7 +138,6 @@ static void stats_report(void*db){
 }
 
 /* ---- auto-playlists ---------------------------------------------------------------- */
-int cassette_utf8_to_unicode(const u8*s,u16*d,int max);
 static char st_sql[700];
 static int st_cat(int at,const char*s){while(*s&&at<698)st_sql[at++]=*s++;st_sql[at]=0;return at;}
 static int st_num(int at,int v){char t[12];int k=0;do{t[k++]=(char)('0'+v%10);v/=10;}while(v);while(k&&at<698)st_sql[at++]=t[--k];st_sql[at]=0;return at;}

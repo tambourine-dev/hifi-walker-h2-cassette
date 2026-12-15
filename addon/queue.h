@@ -65,8 +65,7 @@ static void q_message(void*act,const char*text,int num){
  ((void(*)(void*,void*))field(d,0x70))(d,(void*)Q_MSG_DONE);
  q_shown++;
 }
-static void q_add(void*act){
- u8*r=q_selected(act);
+static void q_add_rec(void*act,u8*r){
  if(!r||!*(u16*)(r+4))return;                       /* no song (or an empty path) */
  void(*lock)(void)=field(Q_PLAYER,0x44),(*unlock)(void)=field(Q_PLAYER,0x48);
  if(lock)lock();                                     /* the player thread takes songs out under it */
@@ -76,6 +75,7 @@ static void q_add(void*act){
  if(unlock)unlock();
  if(full)q_message(act,"Queue is full",Q_MAX);else q_message(act,"Added to queue",n);
 }
+static void q_add(void*act){q_add_rec(act,q_selected(act));}
 
 /* Replaces the song menu's choice handler: 0 = Add to queue, 1 = Add to playlist (the stock 0). */
 int q_menu_choice(void*act,int i){

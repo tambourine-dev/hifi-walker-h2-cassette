@@ -102,6 +102,10 @@ INSERT INTO c_ren
   WHERE t.r NOT IN (SELECT r FROM c_del);
 UPDATE main.MEDIA_TABLE SET album=(SELECT new FROM c_ren WHERE c_ren.r=MEDIA_TABLE.rowid)
   WHERE rowid IN (SELECT r FROM c_ren);
+-- R18: remember the name in the tags, for the Last.fm log (stats.sql).
+CREATE TABLE IF NOT EXISTS main.CASSETTE_ALBUM_ORIG(new TEXT COLLATE NOCASE PRIMARY KEY, old TEXT, kind TEXT);
+INSERT OR REPLACE INTO main.CASSETTE_ALBUM_ORIG
+  SELECT substr(new,1,length(new)), substr(MIN(old),1,length(MIN(old))), 'S' FROM c_ren GROUP BY new;
 -- Album list: add the new names (index letter copied from the old entry), drop old names that
 -- no longer have tracks, and restore the list's alphabetical order (the player lists
 -- ALBUM_TABLE in row order, which its own scan builds with ORDER BY album COLLATE pinyin).

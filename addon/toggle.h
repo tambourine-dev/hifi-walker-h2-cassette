@@ -3,6 +3,9 @@ static int cassette_enabled=1,setting_loaded,setting_error,cassette_menu_index=-
 static const u16 setting_path[]=u"/data/cassette-view.cfg",setting_temp[]=u"/data/cassette-view.tmp";
 static const u16 setting_label[]=u"Cassette animation",setting_on[]=u"On",setting_off[]=u"Off",setting_failed[]=u"Error";
 static int cover_range[4];
+/* R18.2 "Album years" row (settings.h), after this row */
+static int years_menu_index=-1;static void years_settings_append(void*list);
+static void*years_settings_row(void*row,int selected);static void years_settings_ok(void*act,void*list);
 static void load_setting(void){
  if(setting_loaded)return;setting_loaded=1;
  void*f=((void*(*)(const u16*,const char*))0x491000)(setting_path,"rb");if(!f)return;
@@ -23,9 +26,11 @@ int cassette_settings_model(void*activity){
  u32 item[0x89]={0};item[1]=0xffffffffu;u16*label=(u16*)((u8*)item+8);for(int i=0;setting_label[i];i++)label[i]=setting_label[i];
  ((int(*)(void*,void*))field(list,0x18))(list,item);
  if(*(int*)((u8*)list+0xc)==count+1)cassette_menu_index=count;
+ years_settings_append(list);
  return ret;
 }
 void*cassette_settings_row(void*list,int index,void*row,int selected){
+ if(index>=0&&index==years_menu_index)return years_settings_row(row,selected);
  if(index!=cassette_menu_index||index<0)return ((void*(*)(void*,int,void*,int))0x4af060)(list,index,row,selected);
  load_setting();
  if(!row){
@@ -41,6 +46,13 @@ void*cassette_settings_row(void*list,int index,void*row,int selected){
 }
 int cassette_settings_key(void*view,void*event){
  void*a=((void*(*)(void*))0x47d100)(view);
+ if(a&&event&&years_menu_index>=0){
+  void*list=field(a,0xfc);int modal=0;void*d=field(a,0x144);if(d&&!(*(u32*)((u8*)d+0x4c)&2))modal=1;
+  u32*e=event;
+  if(list&&!modal&&e[1]==2&&(e[2]==0x10||e[2]==0x800)&&((int(*)(void*))field(list,0x9c))(list)==years_menu_index){
+   years_settings_ok(a,list);return 1;
+  }
+ }
  if(a&&event&&cassette_menu_index>=0){
   void*list=field(a,0xfc);int modal=0;void*d=field(a,0x144);if(d&&!(*(u32*)((u8*)d+0x4c)&2))modal=1;
   u32*e=event;

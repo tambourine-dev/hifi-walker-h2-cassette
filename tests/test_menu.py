@@ -12,6 +12,8 @@ import struct, sys
 from emu import Emu
 
 LABELS = ['Category', 'Explorer', 'Settings', 'System Settings']
+# R19: the English names are replaced; other languages keep main_menu.ini's text.
+SHOWN = {'Category': 'Music Library', 'Explorer': 'File Explorer', 'Settings': 'Music Settings', 'System Settings': 'System Settings'}
 KEYS = ['category', 'category_en', 'explorer', 'explorer_en', 'play_set', 'play_set_en', 'sys_set', 'sys_set_en']
 LAUNCHER_IMAGES = list(range(0x76, 0x7f))
 
@@ -120,9 +122,11 @@ def check_list(e, g, act, sel):
     assert len(icons) == 4 and len(texts) == 4
     for i in range(4):
         y = 26 + 30 * i
-        assert icons[i]['rect'] == (10, y + 4, 22, 22) and icons[i]['image'] == e.r32(act + 0x110 + 4 * i), icons[i]
+        assert icons[i]['rect'] == (10, y + 4, 22, 22), icons[i]
+        # R19.1: the item's own icon (category_f, explorer_f, playset_f, setting_f = image ids 0x7b..0x7e)
+        assert g.images[icons[i]['image']] == 0x7b + i, (i, hex(g.images[icons[i]['image']]))
         assert texts[i]['rect'] == (42, y, 268, 30), texts[i]['rect']
-        assert texts[i]['text'] == LABELS[i], texts[i]['text']
+        assert texts[i]['text'] == SHOWN.get(LABELS[i], LABELS[i]), texts[i]['text']
         assert texts[i]['color'] == (0xedb72b if i == sel else 0xc0c0c0), (i, sel, hex(texts[i]['color']))
     focus = g.obj(e.r32(act + 0x124))
     assert not focus['hidden'] and focus['rect'] == (1, 26 + 30 * sel, 318, 31), focus['rect']
@@ -193,3 +197,10 @@ for fail in LAUNCHER_IMAGES:
     assert e.r32(act + 0xf8) == 0
     destroy(e, g, act); assert not g.objs and not g.images, (hex(fail), g.objs, g.images)
 print('PASS fallback: missing list images keep the stock carousel; native image failures leak nothing')
+
+# R19: localized labels stay as they are (only the stock English text is renamed).
+LABELS[:] = ['Kategorie', 'Explorer', 'Einstellungen', 'Systemeinstellungen']
+e, g = setup(); act = new_launcher(e, 'lg_activity_music_category'); check_list(e, g, act, 0)
+assert [rows(e, g, act)[1][i]['text'] for i in range(4)] == ['Kategorie', 'File Explorer', 'Einstellungen', 'Systemeinstellungen']
+destroy(e, g, act)
+print('PASS names: Music Library / File Explorer / Music Settings / System Settings in English, other languages unchanged')

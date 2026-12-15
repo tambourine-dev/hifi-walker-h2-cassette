@@ -3,6 +3,82 @@
 Release notes for every version since R13, newest first. Sections such as "Install and check"
 further down were written for the release they belong to; the current instructions are in README.md.
 
+## R19.1 — menu icons, song menu in playlists
+
+Built 2026-12-15 on R19. Confirmed on the player. It contains everything in R14 to R19.
+
+- **Main menu icons fixed.** Since R13, each small icon in the main menu list was one row off (the
+  folder was next to Music Library, the sliders next to File Explorer, and so on). Each item now
+  has its own icon: Music Library ♪, File Explorer folder, Music Settings sliders, System Settings cogs.
+- **Song menu inside a playlist**, the same as in the library song lists (R17):
+  - **M** on a song opens **Add to queue** / **Add to List** / **Delete**. Play, Add to Favorites and
+    Remove From Favorites left this menu: OK plays the song, and favourites are in the now-playing
+    screen's M menu.
+  - **Holding OK** on a song adds it to the queue ("Added to queue (n)").
+  - **Add to List** opens the player's add-to-playlist screen. After adding, and on Back, you return
+    to the playlist on the same song. This also works with "create new playlist" there.
+  - **Delete** is the player's own: it asks first, then removes the song from the playlist.
+
+Notes:
+- After "create new playlist", the playlist list may come back on its first row. The stock firmware
+  does the same from the library.
+- cassette-debug.txt has a "playlist song menu" line.
+
+## R19 — menu names and Automatic Playlists
+
+Built 2026-12-15 on R18.2. Confirmed on the player, apart from the icons fixed in R19.1.
+
+- **Main menu names:** Category → **Music Library**, Explorer → **File Explorer**, Settings →
+  **Music Settings**, System Settings stays. The Music Library screen is titled "Music Library".
+  These are English names; with another language the player's own translations stay.
+- **Music Library → Automatic Playlists** (replaces the Recently Played row):
+  - **Recently Played**: the player's own history list, as before;
+  - **Recently Added**: the 100 newest files;
+  - **Never Played**;
+  - **Top Songs**: **All time**, then each year followed by its months, newest first
+    (2027, December 2027 … January 2027, 2026, December 2026 …).
+- **Playlist** now lists only your own playlists, and so does Add to playlist. The automatic
+  playlists are the same as before. They have only moved and look a bit tidier on screen.
+- Back goes one level up: Top Songs → Automatic Playlists → Music Library.
+
+## R18.2 — "Album years" moved to Settings
+
+Built 2026-12-15. Confirmed on the player.
+
+The **Album years Off/On** row is now the last row of **Settings** (Music Settings since R19), right
+after **Cassette animation**. System Settings is back to its original rows. The setting is kept.
+
+## R18.1 — years in the library
+
+Built 2026-12-15. Confirmed on the player.
+
+The stock library scan never stores the year tag, so every song had year 0, same-name albums from
+different years stayed one album, and Album years had nothing to show. R18.1 makes the scan read the
+year the same way the playing screen does (`DATE=1990`, `DATE=2017-05-05`, or a number).
+
+**After installing, run *Update music library* once** so every song gets its year.
+
+## R18 — "Album years", prepare-card.py
+
+Built 2026-12-15 on R17.
+
+- **Album years** (R18.2: in Settings). When it's on, every album whose tracks have a year is listed
+  as `Name (Year)`, e.g. `Souvlaki (1993)`, in Albums, the Artist view, Favourites and the playing
+  screen. Switching it off restores the names exactly. The setting is applied again after every
+  library update. Listening stats and `.scrobbler.log` always use the album name from the tags.
+- **`prepare-card.py`** (macOS, Python 3): run `python3 prepare-card.py` with the SD card connected.
+  It shows what it will do and asks before changing anything:
+  1. writes `set-clock.txt` with the Mac's time (the player sets its clock from it);
+  2. removes emoji and other characters beyond U+FFFF from **file and folder names** (tags are not
+     touched, so titles still show them);
+  3. updates `.m3u`/`.m3u8` entries pointing to renamed files;
+  4. `--debug-report` also creates an empty `cassette-debug.txt`.
+
+  Why: the player's Linux 3.10 exFAT driver turns each half of an emoji in a file name into `_`, so
+  the player cannot open such a file. No change to the player program can fix that. Emoji inside
+  tags display fine.
+- More lines in cassette-debug.txt: album years, and albums with the same name in several folders.
+
 ## R17 — play queue
 
 Built 2026-12-14 on R16.1. Confirmed on the player. It contains everything in R14 to R16.1.
